@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>国自然立项分析</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-content"><h1>国自然立项分析</h1><nav aria-label="页面导航"><a href="#projects">项目检索</a><a href="#manage">来源与课题组</a></nav></div>
+  </header>
+  <main>
+    <section id="projects" class="panel" aria-labelledby="search-title">
+      <div class="section-head"><h2 id="search-title">项目检索</h2><button id="example" class="quiet" type="button">试查「非线性 · 吉林大学」</button></div>
+      <form id="filters">
+        <div class="search-grid">
+          <label class="wide">关键词<input name="q" placeholder="检索标题、关键词、摘要。用逗号分隔同义词"></label>
+          <label>关键词匹配<select name="mode"><option value="any">任一词</option><option value="all">所有词</option></select></label>
+          <label>申请代码前缀<input name="code" placeholder="如 H、H10"></label>
+          <label>依托单位<input name="institution" placeholder="单位全称"></label>
+          <label>项目负责人<input name="pi" placeholder="负责人全名"></label>
+          <label>项目类别<input name="project_type" placeholder="如 面上项目"></label>
+          <label>项目批准号<input name="approval_no" placeholder="输入完整批准号"></label>
+          <label>起始年<input name="from" type="number" min="1900" max="2099" placeholder="不限"></label>
+          <label>结束年<input name="to" type="number" min="1900" max="2099" placeholder="不限"></label>
+          <label>年份口径<select name="year_basis"><option value="approval">批准年度</option><option value="start">项目开始年份</option></select></label>
+          <label>数据来源<select id="search-source" name="source"><option value="">全部来源</option></select></label>
+          <label>课题组<select id="search-team" name="team"><option value="">全部项目</option></select></label>
+          <label class="check"><input type="checkbox" name="include_candidates" value="1">纳入未核实的组内候选</label>
+        </div>
+        <div class="actions"><button class="primary" type="submit">查询</button><button type="reset">清空条件</button><a id="export" class="button" href="/api/export.csv">导出 CSV</a></div>
+      </form>
+      <p class="hint" id="search-hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-head"><h2 id="results-title">查询结果</h2><span id="coverage" class="hint"></span></div>
+      <div id="metrics" class="metrics" aria-live="polite"></div>
+      <div id="facets" class="facet-grid"></div>
+      <div id="people" class="panel people" hidden></div>
+      <div class="panel table-panel">
+        <div class="section-head"><h3>项目明细</h3><span class="hint" id="range"></span></div>
+        <div class="table-scroll">
+          <table><thead><tr><th>项目名称 / 批准号</th><th>负责人</th><th>依托单位</th><th id="display-year">批准年</th><th>类别 / 代码</th><th>经费（万元）</th><th>来源</th></tr></thead><tbody id="records"></tbody></table>
+        </div>
+        <div class="pagination"><button id="previous" type="button" disabled>上一页</button><button id="next" type="button" disabled>下一页</button></div>
+      </div>
+    </section>
+
+    <section id="manage" class="panel" aria-labelledby="manage-title">
+      <h2 id="manage-title">来源与课题组</h2>
+      <ul class="sources" id="sources"></ul>
+      <div class="manage-grid">
+        <details>
+          <summary>导入数据</summary>
+          <form id="import-form" class="stack">
+            <label>文件<input type="file" name="file" accept=".csv,.tsv,.zip,.xlsx,.sqlite,.sqlite3,.db" required></label>
+            <label>来源名称<input name="label" maxlength="160" required placeholder="如 某校 2025 年公开立项名单"></label>
+            <label>原始来源网址<input name="url" type="url"></label>
+            <label>文件中无后缀的经费单位<select name="funding_unit"><option value="wan">万元</option><option value="yuan">元</option></select></label>
+            <label>同批准号优先级<input type="number" step="1" min="0" max="100" name="priority" value="10" required></label>
+            <button type="submit">导入文件</button>
+          </form>
+          <p class="hint" id="import-message" role="status"></p>
+        </details>
+        <details>
+          <summary>核对课题组</summary>
+          <form id="team-form" class="stack">
+            <label>操作<select name="action"><option value="member">登记成员及项目依托单位</option><option value="confirmed">确认项目归属</option><option value="excluded">排除误匹配项目</option></select></label>
+            <label>课题组名称<input name="team" maxlength="100" required></label>
+            <label data-fields="member">成员姓名<input name="pi"></label>
+            <label data-fields="member">项目依托单位全称<input name="institution"></label>
+            <label data-fields="decision" hidden>已入库的项目批准号<input name="approval_no"></label>
+            <label>公开核对依据<textarea name="evidence" rows="2" maxlength="2000" required placeholder="实验室网页、结题报告链接或公开履历"></textarea></label>
+            <button type="submit">保存核对记录</button>
+          </form>
+          <p class="hint" id="team-message" role="status"></p>
+        </details>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
